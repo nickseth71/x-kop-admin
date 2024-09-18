@@ -1,0 +1,231 @@
+import * as React from "react";
+import { useState, useEffect } from "react";
+import {
+  Button,
+  Tabs,
+  Tab,
+  Box,
+  Typography,
+  Avatar,
+  Grid,
+  Divider,
+  IconButton,
+  Paper,
+  FormControlLabel,
+  Switch,
+  Select,
+  MenuItem,
+} from "@mui/material";
+import { useNavigate, useParams } from "react-router-dom";
+import useHttpRequest from "../hooks/useHttpRequest";
+import { useConsultantType } from "../shared/ConsultantTypeProvider";
+
+export default function UserDetails() {
+  const { data, fetchData } = useHttpRequest();
+  const { id } = useParams();
+  const [userDetails, setUserDetails] = useState(null);
+  const [value, setValue] = useState(0);
+  const navigate = useNavigate();
+  const { consultantTypes } = useConsultantType();
+  const [selectedType, setSelectedType] = useState("Select Officer Type");
+
+  useEffect(() => {
+    fetchData(`/api/v1/users/singleUser/${id}`, "GET");
+  }, [id]);
+
+  useEffect(() => {
+    if (data && data?._id) {
+      setUserDetails(data);
+      if (data?.officerDetails?.ConsultationTypeID) {
+        setSelectedType(data.officerDetails.ConsultationTypeID);
+      }
+    }
+  }, [data]);
+
+  const handleTabChange = (event, newValue) => {
+    setValue(newValue);
+  };
+
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setUserDetails({ ...userDetails, [name]: value });
+  };
+
+  const handleSwitchChange = (e) => {
+    const { name, checked } = e.target;
+    setUserDetails({ ...userDetails, [name]: checked });
+  };
+
+  const handleConsultantTypeChange = (event) => {
+    setSelectedType(event.target.value);
+  };
+
+  const handleSave = async (e) => {
+    e.preventDefault();
+    try {
+      let obj_req = {};
+      if (selectedType !== "Select Officer Type") {
+        obj_req["officer_details"] = {
+          ConsultationTypeID: selectedType,
+        };
+      }
+      obj_req["userData"] = { isActive: userDetails?.isActive };
+      obj_req["userId"] = userDetails?._id;
+      await fetchData("/api/v1/users/update-user", "PATCH", obj_req);
+      console.log("Updated data:", userDetails);
+    } catch (error) {
+      console.error("Failed to save user details:", error);
+    }
+  };
+
+  const formatDate = (dateString) => {
+    const date = new Date(dateString);
+    return isNaN(date.getTime()) ? "" : date.toLocaleString();
+  };
+
+  return (
+    <Box sx={{ padding: 3 }}>
+      <Paper sx={{ padding: 3 }}>
+        <Grid container spacing={3}>
+          <Grid item xs={12} md={4} textAlign="center">
+            <Avatar
+              alt={userDetails?.name}
+              src={userDetails?.avatar}
+              sx={{ width: 120, height: 120, margin: "auto" }}
+            />
+            <Typography variant="h6" sx={{ marginTop: 2 }}>
+              {userDetails?.name}
+            </Typography>
+          </Grid>
+          <Grid item xs={12} md={8}>
+            <Tabs
+              value={value}
+              onChange={handleTabChange}
+              indicatorColor="primary"
+              textColor="primary"
+              variant="fullWidth"
+              sx={{ marginBottom: 3 }}
+            >
+              <Tab label="Profile" />
+              <Tab label="Transactions" />
+              <Tab label="Chats" />
+              <Tab label="Consultations" />
+              <Tab label="Wallet" />
+            </Tabs>
+            {value === 0 && (
+              <Box>
+                <Grid container spacing={2}>
+                  <Grid item xs={12} sm={6}>
+                    <Typography variant="body1">
+                      <strong>Email:</strong> {userDetails?.email}
+                    </Typography>
+                  </Grid>
+                  <Grid item xs={12} sm={6}>
+                    <Typography variant="body1">
+                      <strong>Login Time:</strong>{" "}
+                      {formatDate(userDetails?.loginTimeDate) || ""}
+                    </Typography>
+                  </Grid>
+                  <Grid item xs={12} sm={6}>
+                    <Typography variant="body1">
+                      <strong>Role:</strong> {userDetails?.userRoleId?.UserType}
+                    </Typography>
+                  </Grid>
+                  <Grid item xs={12} sm={6}>
+                    <Typography variant="body1">
+                      <strong>Logout Time:</strong>{" "}
+                      {formatDate(userDetails?.logoutTimeDate) || ""}
+                    </Typography>
+                  </Grid>
+                  <Grid item xs={12} sm={6}>
+                    <Typography variant="body1">
+                      <strong>Wallet Balance:</strong> ₹
+                      {userDetails?.wallet || "0"}
+                    </Typography>
+                  </Grid>
+                  <Grid item xs={12} sm={6}>
+                    <Typography variant="body1">
+                      <strong>Last Updated:</strong>{" "}
+                      {new Date(userDetails?.updatedAt).toLocaleString()}
+                    </Typography>
+                  </Grid>
+                  <Grid item xs={12} sm={6}>
+                    <Typography variant="body1">
+                      <strong>Mobile:</strong> {userDetails?.mobile}
+                    </Typography>
+                  </Grid>
+                  <Grid item xs={12} sm={6}>
+                    <strong>Active Status:</strong>
+                    <FormControlLabel
+                      labelPlacement="start"
+                      control={
+                        <Switch
+                          checked={userDetails?.isActive || false}
+                          onChange={handleSwitchChange}
+                          name="isActive"
+                          sx={{
+                            "& .MuiSwitch-switchBase.Mui-checked": {
+                              color: "green",
+                              "&:hover": {
+                                backgroundColor: "rgba(0, 128, 0, 0.08)",
+                              },
+                            },
+                            "& .MuiSwitch-switchBase": {
+                              color: "red",
+                              "&:hover": {
+                                backgroundColor: "rgba(255, 0, 0, 0.08)",
+                              },
+                            },
+                            "& .MuiSwitch-track": {
+                              backgroundColor: "red",
+                            },
+                            "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track":
+                              {
+                                backgroundColor: "green",
+                              },
+                          }}
+                        />
+                      }
+                      // label="Active"
+                    />
+                  </Grid>
+                  {userDetails?.userRoleId?.UserType === "Officer" && (
+                    <Grid item xs={12} sm={6}>
+                      <Typography variant="body1">
+                        <strong>Consultant Type:</strong>
+                      </Typography>
+                      <Select
+                        fullWidth
+                        name="consultantTypeName"
+                        value={selectedType}
+                        onChange={handleConsultantTypeChange}
+                        sx={{ minWidth: 200 }}
+                        className="scrolling-touch"
+                      >
+                        <MenuItem value="Select Officer Type">
+                          Select Officer Type
+                        </MenuItem>
+                        {consultantTypes.map((type, index) => (
+                          <MenuItem key={index} value={type._id}>
+                            {type.ConsultationTypeName}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    </Grid>
+                  )}
+                </Grid>
+              </Box>
+            )}
+            {/* Implement other tabs content here */}
+          </Grid>
+        </Grid>
+        <Divider sx={{ my: 3 }} />
+        <Box sx={{ textAlign: "right", marginTop: 3 }}>
+          <Button variant="contained" color="primary" onClick={handleSave}>
+            Save
+          </Button>
+        </Box>
+      </Paper>
+    </Box>
+  );
+}
