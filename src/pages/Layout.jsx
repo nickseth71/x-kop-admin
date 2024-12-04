@@ -27,6 +27,9 @@ function Layout() {
       case "/user-list":
         setGoto({ type: "user-list", label: "User List" });
         break;
+      case "/settings":
+        setGoto({ type: "settings", label: "Settings" });
+        break;
       default:
         setGoto({ type: "dashboard", label: "Dashboard" });
     }
@@ -71,6 +74,10 @@ function Layout() {
       case "user-list":
         setGoto({ type: "user-list", label: "User List" });
         navigate("/user-list");
+        break;
+        case "settings":
+        setGoto({ type: "settings", label: "Settings" });
+        navigate("/settings");
         break;
       default:
         navigate("/");
@@ -123,6 +130,15 @@ function Layout() {
           >
             User List
           </li>
+          <li
+            onClick={() => handleGoto("settings")}
+            className={`${
+              goto.type === "settings" ? "bg-red-600" : ""
+            } cursor-pointer mx-10 text-center py-3 rounded-md`}
+          >
+            settings
+          </li>
+          
         </ul>
       </div>
       <div className="w-[80%] h-[100vh]">

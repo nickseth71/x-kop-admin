@@ -10,6 +10,7 @@ import UserList from '../pages/UserList.jsx';
 import { ConsultantTypeProvider } from '../shared/ConsultantTypeProvider.jsx';
 import { UserListProvider } from '../shared/UserListProvider.jsx';
 import UserDetails from '../pages/UserDetails.jsx';
+import SettingsAll from "../pages/Settings.jsx";
 
 
 function MainRoutes() {
@@ -26,6 +27,7 @@ function MainRoutes() {
                   <Route path="user-consultant" element={ <ConsultantTypeProvider><CreateConsultantType /></ConsultantTypeProvider>} />
                   <Route path="user-list" element={<UserListProvider><ConsultantTypeProvider><UserList /></ConsultantTypeProvider></UserListProvider>} />  
                   <Route path="user-details/:id" element={<UserListProvider><ConsultantTypeProvider><UserDetails /></ConsultantTypeProvider></UserListProvider>} />
+                  <Route path="settings" element={<SettingsAll />} />
           </Route>
           <Route path="*" element={<NoPage />} />
         </Routes>

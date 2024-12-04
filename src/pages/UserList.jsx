@@ -148,7 +148,7 @@ function UserList() {
   const [openModal, setOpenModal] = useState(false);
   const [totalUsers, setTotalUsers] = useState(0);
   const [paginationModel, setPaginationModel] = useState({
-    pageSize: 5,
+    pageSize: 10,
     page: 1,
   });
 
