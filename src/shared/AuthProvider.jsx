@@ -17,7 +17,7 @@ export const AuthProvider = ({ children }) => {
     ;(async ()=>{
       const token = localStorage.getItem('Authorized_data');
       if(token){
-        const data = await getCurrentUser(token);
+        const data = await getCurrentUser();
         console.log("My data",data.data.data.user)
         const parse_token = JSON.parse(token);
         setUser({...data.data.data.user,...parse_token});

@@ -48,6 +48,8 @@ function AuthPage() {
         url: `${Base_URI}/api/v1/users/signin`,
         data: {
           mobile,
+          role:"admin"
+
         },
       });
       if (res.data.data.isOTP) {
