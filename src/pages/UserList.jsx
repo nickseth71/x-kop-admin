@@ -144,7 +144,7 @@ function UserList() {
   const { userList, fetchAllUser } = useUserList();
   const navigate = useNavigate();
   const [users, setUsers] = useState([]);
-  const [selectedUser, setSelectedUser] = useState(null); // Track selected user
+  const [selectedUser, setSelectedUser] = useState(null); 
   const [openModal, setOpenModal] = useState(false);
   const [totalUsers, setTotalUsers] = useState(0);
   const [paginationModel, setPaginationModel] = useState({
@@ -165,7 +165,7 @@ function UserList() {
         .map((item) => ({ ...item, id: item._id }));
 
       setUsers(filteredUsers);
-      setTotalUsers(filteredUsers.length); // Update the totalUsers count based on filtered list
+      setTotalUsers(filteredUsers.length); 
     }
   }, [userList]);
 
