@@ -7,7 +7,6 @@ function SettingsAll() {
 
   const handleInputChange = (e) => {
     const value = parseFloat(e.target.value);
-    // Prevent negative values
     if (value >= 0 || isNaN(value)) {
       setCommissionRate(value || 0);
     }
@@ -15,21 +14,18 @@ function SettingsAll() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    // console.log(`Commission rate set to: ${commissionRate}%`);
-    // /api/v1/admin/addSettings   getSettings   commissionPrice
     await fetchData("/api/v1/admin/addSettings","POST", {commissionPrice:commissionRate})
   };
 
 
   useEffect(()=>{
     ;(async ()=>{
-      await  await fetchData("/api/v1/admin/getSettings","GET");
+      await fetchData("/api/v1/admin/getSettings","GET");
     })()
   },[])
 
   useEffect(()=>{
     if(data){
-      console.log("check====",data)
       setCommissionRate(data.commissionPrice)
     }
   },[data])
