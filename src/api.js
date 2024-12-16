@@ -74,3 +74,8 @@ export const updateAvatar = async (formData) => {
 export const updateUserDetails = async (userData) => {
   return appAxios.patch("/api/v1/users/update-account", userData);
 };
+
+
+export const getAbsenseOfficers = async () =>{
+return appAxios.get("/api/v1/officer-available/absences")
+}

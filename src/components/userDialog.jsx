@@ -35,7 +35,7 @@ export default function FullScreenDialog({ openUserDetailModal, setToggleUserDet
   const handleConsultantTypeChange = (event) => {
     const { value } = event.target;
 
-console.log("chaeck ===",value)
+console.log("check ===",value)
     setUserDetails({ ...userDetails, consultantTypeName: value });
   };
 
@@ -46,7 +46,7 @@ console.log("chaeck ===",value)
         // await fetchData('/api/v1/users/update-user', 'PATCH', userDetails);
         console.log('Updated data:', );
       }
-      setToggleUserDetailModal(false); // Close the modal after saving
+      setToggleUserDetailModal(false);
     } catch (error) {
       console.error("Failed to save user details:", error);
     }

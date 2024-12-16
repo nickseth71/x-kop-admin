@@ -159,7 +159,7 @@ function UserList() {
 
   useEffect(() => {
     if (userList?.users) {
-      // Filter out users with Admin role
+      
       const filteredUsers = userList.users
         .filter((item) => item.role.UserType !== "Admin")
         .map((item) => ({ ...item, id: item._id }));

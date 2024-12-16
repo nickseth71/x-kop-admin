@@ -9,14 +9,14 @@ import { useAuth } from "../shared/AuthProvider.jsx";
 
 function Layout() {
   const navigate = useNavigate();
-  const location = useLocation(); // Use useLocation to get the current path
+  const location = useLocation(); 
   const [goto, setGoto] = useState({ type: "dashboard", label: "Dashboard" });
 
   const { user, isAuthenticated, logout, setUser } = useAuth();
   const [showAccountModal, setShowAccountModal] = useState(false);
   const [showEditProfileModal, setShowEditProfileModal] = useState(false);
 
-  useEffect(() => {
+  useEffect(() => {   
     switch (location.pathname) {
       case "/":
         setGoto({ type: "dashboard", label: "Dashboard" });
@@ -27,6 +27,9 @@ function Layout() {
       case "/user-list":
         setGoto({ type: "user-list", label: "User List" });
         break;
+        case "/officer-absences":
+          setGoto({ type: "officer-absences", label: "Officer Absense" });
+          break;
       case "/settings":
         setGoto({ type: "settings", label: "Settings" });
         break;
@@ -74,6 +77,10 @@ function Layout() {
       case "user-list":
         setGoto({ type: "user-list", label: "User List" });
         navigate("/user-list");
+        break;
+        case "officer-absences":
+        setGoto({ type: "officer-absences", label: "Officer Absences" });
+        navigate("/officer-absences");
         break;
         case "settings":
         setGoto({ type: "settings", label: "Settings" });
@@ -129,6 +136,14 @@ function Layout() {
             } cursor-pointer mx-10 text-center py-3 rounded-md`}
           >
             User List
+          </li>
+          <li
+            onClick={() => handleGoto("officer-absences")}
+            className={`${
+              goto.type === "officer-absences" ? "bg-red-600" : ""
+            } cursor-pointer mx-10 text-center py-3 rounded-md`}
+          >
+            Officer Absences
           </li>
           <li
             onClick={() => handleGoto("settings")}
