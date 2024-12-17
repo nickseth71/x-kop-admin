@@ -77,5 +77,15 @@ export const updateUserDetails = async (userData) => {
 
 
 export const getAbsenseOfficers = async () =>{
-return appAxios.get("/api/v1/officer-available/absences")
+return appAxios.get("/api/v1/officer-available/absences");
+}
+
+export const deleteAbsenseOfficer = async  (id) =>{
+  return appAxios.delete(`/api/v1/officer-available/absences/${id}`);
+}
+
+export const removeAbsenseFromOfficer = async (officerId,absenseId) => {
+  return appAxios.patch(`/api/officers/${officerId}`,{
+    absenseId
+  });
 }
