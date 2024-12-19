@@ -5,6 +5,8 @@ import EditNoteIcon from "@mui/icons-material/EditNote";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Switch from "@mui/material/Switch";
 import { Box, Button } from "@mui/material";
+import { useNavigate } from 'react-router-dom';
+
 
 function UserList() {
   const { userList, fetchAllUser } = useUserList();
@@ -15,17 +17,20 @@ function UserList() {
     page: 1,
   });
 
+const navigate = useNavigate();
+
+
   useEffect(() => {
     fetchAllUser(paginationModel.pageSize, paginationModel.page);
   }, [paginationModel]);
 
-  useEffect(() => {
-    console.log("check user all list===>");
-  }, []);
-
+  // useEffect(() => {
+  //   console.log("check user all list===>");
+  // }, []);
+ 
   useEffect(() => {
     if (userList?.users) {
-      // Filter out users with Admin role
+      
       const filteredUsers = userList.users
         .filter((item) => item.role.UserType !== "Admin")
         .map((item) => ({ ...item, id: item._id }));
@@ -54,7 +59,7 @@ function UserList() {
           aria-hidden
           focusable="false"
         >
-          {/* SVG content here */}
+         
         </svg>
         <Box sx={{ mt: 1 }}>No Rows</Box>
       </Box>
@@ -77,6 +82,14 @@ function UserList() {
             field: "mobile",
             headerName: "Mobile",
             width: 200,
+          },
+          {
+            field: "role",
+            headerName: "Role",
+            width: 200,
+            renderCell:(params)=>(
+              <span>{params.value?.UserType || "NA"}</span>
+            )
           },
           {
             field: "isOnline",
@@ -105,7 +118,8 @@ function UserList() {
               <Button
                 variant="outlined"
                 startIcon={<EditNoteIcon />}
-                onClick={() => {}}
+                onClick={() => navigate(`/user-details/${params.row.id}`)}
+
                 color="success"
               >
                 Edit

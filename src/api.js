@@ -7,7 +7,7 @@
 //         url: `${Base_URI}/api/v1/users/current-user`,
 //         headers: {
 //           'Content-Type':'application/json',
-//           'Authorization': `Bearer ${JSON.parse(Auth_data).accessToken}` 
+//           'Authorization': `Bearer ${JSON.parse(Auth_data).accessToken}`
 //         }
 //       });
 // }
@@ -36,7 +36,7 @@
 //     },
 //     data
 //   });
-  
+
 // };
 
 // // For userDialog.jsx
@@ -51,12 +51,10 @@
 //       'Content-Type': 'application/json',
 //       'Authorization': `Bearer ${Auth_data}`,
 //     },
-//     data: userData 
+//     data: userData
 //   });
-  
+
 // };
-
-
 
 import { appAxios } from "./auth/apiInterceptors.js";
 
@@ -64,6 +62,9 @@ export const getCurrentUser = () => {
   return appAxios.get("/api/v1/users/current-user");
 };
 
+export const getAllUsers = async () => {
+  return await appAxios.get("/api/v1/users/get-all-user");
+};
 
 export const updateAvatar = async (formData) => {
   return appAxios.patch("/api/v1/users/avatar", formData, {
@@ -75,17 +76,20 @@ export const updateUserDetails = async (userData) => {
   return appAxios.patch("/api/v1/users/update-account", userData);
 };
 
+export const getAbsenseOfficers = async () => {
+  return appAxios.get("/api/v1/officer-available/absences");
+};
 
-export const getAbsenseOfficers = async () =>{
-return appAxios.get("/api/v1/officer-available/absences");
-}
+export const updateAbsenseStatus = async (id, data) => {
+  return appAxios.put(`/api/v1/officer-available/absences/${id}`, data);
+};
 
-export const deleteAbsenseOfficer = async  (id) =>{
+export const deleteAbsenseOfficer = async (id) => {
   return appAxios.delete(`/api/v1/officer-available/absences/${id}`);
-}
+};
 
-export const removeAbsenseFromOfficer = async (officerId,absenseId) => {
-  return appAxios.patch(`/api/officers/${officerId}`,{
-    absenseId
+export const removeAbsenseFromOfficer = async (officerId, absenseId) => {
+  return appAxios.patch(`/api/officers/${officerId}`, {
+    absenseId,
   });
-}
+};
