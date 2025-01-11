@@ -10,10 +10,11 @@ const TotalUsers = () => {
     const fetchTotalUsers = async () => {
       try {
         const response = await getAllUsers(); 
+        console.log("Fetched Users: ", response.data); // Check structure of data
         setTotalUsers(response.data.length);
-console.log("check all users ============>",response.data)
         setLoading(false);
       } catch (err) {
+        console.error("Error fetching total users:", err);
         setError('Error fetching total users');
         setLoading(false);
       }
