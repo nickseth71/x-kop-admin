@@ -216,7 +216,52 @@ export default function UserDetails() {
                 </Grid>
               </Box>
             )}
-            {/* Implement other tabs content here */}
+            {value == 1 && (
+              <div className="grid grid-cols-2 gap-9">
+                <div>
+                  <h2 className="text-lg font-semibold">Bank Transactions</h2>
+                  {/* <p>
+                    {console.log(
+                      "Total transactions",
+                      userDetails.transactions
+                    )}
+                  </p> */}
+                </div>
+                <div>
+                  <h2 className="text-lg font-semibold">Wallet Transactions</h2>
+                  <div>
+                    {userDetails.walletTransactions &&
+                    userDetails.walletTransactions.length > 0 ? (
+                      userDetails.walletTransactions.map(
+                        (transaction, index) => (
+                          <div
+                            key={transaction._id}
+                            className="mb-4 p-2 border rounded"
+                          >
+                            <p>
+                              <strong>Transaction: {index + 1}</strong>
+                            </p>
+                            <p><span className="text-md font-semibold">Amount: </span>{transaction.amount}</p>
+                            <p><span className="text-md font-semibold">Type:</span> {transaction.type}</p>
+                            <p>
+                            <span className="text-md font-semibold"> Description:{" "}</span>
+                              {transaction.description || "No description"}
+                            </p>
+                            <p>
+                            <span className="text-md font-semibold">
+                              Date:{" "}</span>
+                              {new Date(transaction.date).toLocaleDateString()}
+                            </p>
+                          </div>
+                        )
+                      )
+                    ) : (
+                      <p>No transactions available.</p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
           </Grid>
         </Grid>
         <Divider sx={{ my: 3 }} />
