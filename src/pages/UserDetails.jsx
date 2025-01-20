@@ -19,6 +19,7 @@ import {
 import { useNavigate, useParams } from "react-router-dom";
 import useHttpRequest from "../hooks/useHttpRequest";
 import { useConsultantType } from "../shared/ConsultantTypeProvider";
+import { chatsApi } from "../api";
 
 export default function UserDetails() {
   const { data, fetchData } = useHttpRequest();
@@ -41,6 +42,8 @@ export default function UserDetails() {
       }
     }
   }, [data]);
+
+  useEffect(()=>{},[])
 
   const handleTabChange = (event, newValue) => {
     setValue(newValue);
@@ -216,60 +219,136 @@ export default function UserDetails() {
                 </Grid>
               </Box>
             )}
-            {value == 1 && (
-              <div className="grid grid-cols-2 gap-9">
-                <div>
-                  <h2 className="text-lg font-semibold">Bank Transactions</h2>
-                  {/* <p>
-                    {console.log(
-                      "Total transactions",
-                      userDetails.transactions
-                    )}
-                  </p> */}
-                </div>
-                <div>
-                  <h2 className="text-lg font-semibold">Wallet Transactions</h2>
-                  <div>
+            {value === 1 && (
+              <div className=" border p-4 rounded-md">
+                <div className=" ">
+                  <h2 className=" text-[24px] text-red-600 px-3 text-start font-semibold pb-2">
+                    Wallet Transactions:{" "}
+                    <span className="text-gray-900">
+                      {userDetails.walletTransactions.length || 0}
+                    </span>
+                  </h2>
+                  <div className="max-h-[350px] overflow-y-auto">
                     {userDetails.walletTransactions &&
                     userDetails.walletTransactions.length > 0 ? (
                       userDetails.walletTransactions.map(
                         (transaction, index) => (
                           <div
                             key={transaction._id}
-                            className="mb-4 p-2 border rounded"
+                            className="mb-4 p-2 border-b rounded "
                           >
                             <p>
                               <strong>Transaction: {index + 1}</strong>
                             </p>
-                            <p><span className="text-md font-semibold">Amount: </span>{transaction.amount}</p>
-                            <p><span className="text-md font-semibold">Type:</span> {transaction.type}</p>
                             <p>
-                            <span className="text-md font-semibold"> Description:{" "}</span>
-                              {transaction.description || "No description"}
+                              <span className="text-md font-semibold">
+                                Amount:{" "}
+                              </span>
+                              {transaction.amount}
                             </p>
                             <p>
-                            <span className="text-md font-semibold">
-                              Date:{" "}</span>
+                              <span className="text-md font-semibold">
+                                Type:
+                              </span>{" "}
+                              {transaction.type}
+                            </p>
+                            <p>
+                              <span className="text-md font-semibold">
+                                Amount Source:{" "}
+                              </span>
+                              <span
+                                className={
+                                  transaction.description
+                                    ? "text-green-600"
+                                    : "text-gray-800"
+                                }
+                              >
+                                {transaction.description || "Wallet"}
+                              </span>
+                            </p>
+                            <p>
+                              <span className="text-md font-semibold">
+                                Date:{" "}
+                              </span>
                               {new Date(transaction.date).toLocaleDateString()}
                             </p>
                           </div>
                         )
                       )
                     ) : (
-                      <p>No transactions available.</p>
+                      <p className="text-center">No transactions available.</p>
                     )}
                   </div>
+                </div>
+
+                <div>
+                  <p className="text-[24px] text-red-600 p-5 text-start font-semibold">
+                    Total Transactions:{" "}
+                    <span className="text-red-900">
+                      {userDetails.transactions?.length || 0}
+                    </span>
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {value === 2 && (
+              <div className="flex-1 p-4 rounded-md">
+                <div>
+                  <h2 className="text-[24px] text-red-600 px-3 text-start font-semibold pb-2">
+                    Total Chats:{" "}
+                    <span className="text-gray-900">
+                      {userDetails.chats?.length || 0}
+                    </span>
+                  </h2>
+
+                  <p>
+                    {userDetails.chats.map((chat, index) => {
+                      <p key={chat.id}></p>;
+                    })}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {value === 3 && (
+              <div className="flex-1 p-4 items-center">
+                <div>
+                  <h2 className="text-[24px] text-red-600 px-3 text-start font-semibold pb-2">
+                    Total Consultant:{" "}
+                    <span className="text-gray-900">
+                      {userDetails.consultations?.length || 0}
+                    </span>
+                  </h2>
+                </div>
+              </div>
+            )}
+
+            {value === 4 && (
+              <div className="flex-1 p-4 items-center">
+                <div>
+                  <h2 className="text-[24px] text-red-600 px-3 text-start font-semibold pb-2">
+                    Wallet Balance:{" "}
+                    <span className="text-gray-900">
+                    ₹
+                      <span className="pl-1">
+                      {userDetails.wallet || 0}
+                      </span>
+                    </span>
+                  </h2>
                 </div>
               </div>
             )}
           </Grid>
         </Grid>
         <Divider sx={{ my: 3 }} />
-        <Box sx={{ textAlign: "right", marginTop: 3 }}>
-          <Button variant="contained" color="primary" onClick={handleSave}>
-            Save
-          </Button>
-        </Box>
+        {value === 0 && (
+          <Box sx={{ textAlign: "right", marginTop: 3 }}>
+            <Button variant="contained" color="primary" onClick={handleSave}>
+              Save
+            </Button>
+          </Box>
+        )}
       </Paper>
     </Box>
   );

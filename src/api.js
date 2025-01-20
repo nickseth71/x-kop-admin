@@ -93,3 +93,9 @@ export const removeAbsenseFromOfficer = async (officerId, absenseId) => {
     absenseId,
   });
 };
+
+export const chatsApi = async (customerId, officerId) => {
+  return appAxios.patch(`/api/v1/chats`, {
+    customerId,officerId
+  });
+};

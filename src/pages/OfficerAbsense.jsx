@@ -136,8 +136,9 @@ const OfficerAbsence = () => {
       sx={{
         height: "100%",
         width: "100%",
-        paddingLeft: { xs: "5px", sm: "10px", md: "20px" },  // Adjust padding for different screen sizes
+        paddingLeft: { xs: "5px", sm: "10px", md: "20px" }, 
         paddingRight: { xs: "5px", sm: "10px", md: "20px" },
+        paddingTop:{xs:"5px",sm:"10px",md:"20px"}
       }}
     >
       <DataGrid
@@ -148,9 +149,9 @@ const OfficerAbsence = () => {
         rowsPerPageOptions={[5, 10, 15]}
         getRowId={(row) => row.id}
         sx={{
-          width: "100%",  // Ensure the DataGrid takes up full width
-          maxWidth: "1200px",  // Max width for large screens
-          margin: "0 auto",  // Center the grid horizontally
+          width: "100%",  
+          maxWidth: "1200px", 
+          margin: "0 auto", 
         }}
       />
     </Box>

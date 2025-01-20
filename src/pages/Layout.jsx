@@ -108,7 +108,7 @@ function Layout() {
 
   return (
     <div className="flex">
-      <div className="w-[20%] bg-red-900 h-[110vh]">
+      <div className="w-[20%] bg-red-900 h-auto">
         <div className="w-full h-[70px] flex justify-center items-center">
           <h2 className="text-white text-[24px] font-bold">LOGO</h2>
         </div>
