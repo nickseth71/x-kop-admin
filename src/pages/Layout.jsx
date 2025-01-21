@@ -108,7 +108,7 @@ function Layout() {
 
   return (
     <div className="flex">
-      <div className="w-[20%] bg-red-900 h-auto">
+      <div className="w-[20%] bg-red-900 h-[100vh">
         <div className="w-full h-[70px] flex justify-center items-center">
           <h2 className="text-white text-[24px] font-bold">LOGO</h2>
         </div>
@@ -156,7 +156,7 @@ function Layout() {
           
         </ul>
       </div>
-      <div className="w-[80%] h-[100vh]">
+      <div className="w-[80%] h-auto">
         <div className="w-full h-[50px] flex justify-between items-center px-2">
           <div className="text-center mx-2 my-1 cursor-pointer flex gap-5 bg-red-900 px-10 py-1 rounded-2xl w-full">
             <h1 className="text-white pt-1">{goto.label}</h1>

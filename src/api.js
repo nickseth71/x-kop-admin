@@ -94,8 +94,13 @@ export const removeAbsenseFromOfficer = async (officerId, absenseId) => {
   });
 };
 
-export const chatsApi = async (customerId, officerId) => {
-  return appAxios.patch(`/api/v1/chats`, {
-    customerId,officerId
-  });
-};
+// export const chatsApi = async () => {
+//   return appAxios.get(`/api/v1/chats/get`);
+// };
+
+//  export const getConsultations = async () => {
+// return appAxios.get("/api/v1/consultation/consultList")
+// };
+// export const getConsultaionsByDate = async () =>{
+//   return appAxios.post("/get-consultation-by-date");
+// }

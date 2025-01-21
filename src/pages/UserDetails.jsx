@@ -19,7 +19,9 @@ import {
 import { useNavigate, useParams } from "react-router-dom";
 import useHttpRequest from "../hooks/useHttpRequest";
 import { useConsultantType } from "../shared/ConsultantTypeProvider";
-import { chatsApi } from "../api";
+import axios from "axios";
+// import { chatsApi } from "../api";
+// import { getConsultations } from "../api";
 
 export default function UserDetails() {
   const { data, fetchData } = useHttpRequest();
@@ -43,7 +45,31 @@ export default function UserDetails() {
     }
   }, [data]);
 
-  useEffect(()=>{},[])
+  // useEffect(()=>{
+
+  //   const fetchChats = async () =>{
+  //     const res = await axios.get("/api/v1/chats/get","GET")
+  //     console.log("=========================> chats", res.data)
+
+  //   }
+  //   fetchChats();
+  // },[])
+
+  // useEffect(() => {
+  //   const fetchConsultations = async () => {
+  //     try {
+  //       const res = await fetchData("/api/v1/consultation/consultList", "GET");
+  //       console.log("Consultations =========================>", res);
+  //       if (res === undefined) {
+  //         console.error("Received undefined data from fetchData");
+  //       }
+  //     } catch (error) {
+  //       console.error("Error fetching consultations:", error);
+  //     }
+  //   };
+
+  //   fetchConsultations();
+  // }, []);
 
   const handleTabChange = (event, newValue) => {
     setValue(newValue);
@@ -330,10 +356,7 @@ export default function UserDetails() {
                   <h2 className="text-[24px] text-red-600 px-3 text-start font-semibold pb-2">
                     Wallet Balance:{" "}
                     <span className="text-gray-900">
-                    ₹
-                      <span className="pl-1">
-                      {userDetails.wallet || 0}
-                      </span>
+                      ₹<span className="pl-1">{userDetails.wallet || 0}</span>
                     </span>
                   </h2>
                 </div>
