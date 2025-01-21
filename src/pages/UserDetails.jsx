@@ -45,16 +45,6 @@ export default function UserDetails() {
     }
   }, [data]);
 
-  // useEffect(()=>{
-
-  //   const fetchChats = async () =>{
-  //     const res = await axios.get("/api/v1/chats/get","GET")
-  //     console.log("=========================> chats", res.data)
-
-  //   }
-  //   fetchChats();
-  // },[])
-
   // useEffect(() => {
   //   const fetchConsultations = async () => {
   //     try {

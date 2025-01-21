@@ -1,12 +1,11 @@
-import React, { useEffect, useState } from 'react';
-import { useUserList } from '../shared/UserListProvider';
+import React, { useEffect, useState } from "react";
+import { useUserList } from "../shared/UserListProvider";
 import { DataGrid } from "@mui/x-data-grid";
 import EditNoteIcon from "@mui/icons-material/EditNote";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Switch from "@mui/material/Switch";
-import { Box, Button } from "@mui/material";
-import { useNavigate } from 'react-router-dom';
-
+import { Box, Button, Stack } from "@mui/material";
+import { useNavigate } from "react-router-dom";
 
 function UserList() {
   const { userList, fetchAllUser } = useUserList();
@@ -17,26 +16,20 @@ function UserList() {
     page: 1,
   });
 
-const navigate = useNavigate();
-
+  const navigate = useNavigate();
 
   useEffect(() => {
     fetchAllUser(paginationModel.pageSize, paginationModel.page);
   }, [paginationModel]);
 
-  // useEffect(() => {
-  //   console.log("check user all list===>");
-  // }, []);
- 
   useEffect(() => {
     if (userList?.users) {
-      
       const filteredUsers = userList.users
         .filter((item) => item.role.UserType !== "Admin")
         .map((item) => ({ ...item, id: item._id }));
 
       setUsers(filteredUsers);
-      setTotalUsers(filteredUsers.length);  
+      setTotalUsers(filteredUsers.length);
     }
   }, [userList]);
 
@@ -44,11 +37,11 @@ const navigate = useNavigate();
     return (
       <Box
         sx={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          height: '100%',
-          flexDirection: 'column',
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          height: "100%",
+          flexDirection: "column",
         }}
       >
         <svg
@@ -58,17 +51,25 @@ const navigate = useNavigate();
           viewBox="0 0 184 152"
           aria-hidden
           focusable="false"
-        >
-         
-        </svg>
+        ></svg>
         <Box sx={{ mt: 1 }}>No Rows</Box>
       </Box>
     );
   }
 
+  const handleRefresh = () => {
+    console.log("Refresh button clicked!");
+    window.location.reload();
+    // fetchAllUser(paginationModel.pageSize, paginationModel.page);
+  };
+
   return (
     <Box>
-      {console.log(userList)}
+      <Stack direction="row" spacing={2} justifyContent="flex-end" my={2} mr={6}>
+        <Button variant="contained" color="primary" onClick={handleRefresh}>
+          Refresh
+        </Button>
+      </Stack>
       <DataGrid
         className="m-10"
         rows={users}
@@ -87,9 +88,9 @@ const navigate = useNavigate();
             field: "role",
             headerName: "Role",
             width: 200,
-            renderCell:(params)=>(
+            renderCell: (params) => (
               <span>{params.value?.UserType || "NA"}</span>
-            )
+            ),
           },
           {
             field: "isOnline",
@@ -119,7 +120,6 @@ const navigate = useNavigate();
                 variant="outlined"
                 startIcon={<EditNoteIcon />}
                 onClick={() => navigate(`/user-details/${params.row.id}`)}
-
                 color="success"
               >
                 Edit
@@ -142,4 +142,3 @@ const navigate = useNavigate();
 }
 
 export default UserList;
-
