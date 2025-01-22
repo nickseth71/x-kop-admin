@@ -27,7 +27,6 @@ function UserList() {
       const filteredUsers = userList.users
         .filter((item) => item.role.UserType !== "Admin")
         .map((item) => ({ ...item, id: item._id }));
-
       setUsers(filteredUsers);
       setTotalUsers(filteredUsers.length);
     }
@@ -66,7 +65,7 @@ function UserList() {
   return (
     <Box>
       <Stack direction="row" spacing={2} justifyContent="flex-end" my={2} mr={6}>
-        <Button variant="contained" color="primary" onClick={handleRefresh}>
+        <Button variant="contained" color="error" onClick={handleRefresh}>
           Refresh
         </Button>
       </Stack>
