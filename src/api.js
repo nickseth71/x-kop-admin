@@ -98,9 +98,12 @@ export const removeAbsenseFromOfficer = async (officerId, absenseId) => {
 //   return appAxios.get(`/api/v1/chats/get`);
 // };
 
-//  export const getConsultations = async () => {
-// return appAxios.get("/api/v1/consultation/consultList")
-// };
+export const getConsultations = async (page = 1, limit = 10) => {
+  return appAxios.get("/api/v1/consultation/consultList", {
+    params:{page,limit},
+    headers: { "Content-Type": "multipart/form-data" },
+  });
+};
 // export const getConsultaionsByDate = async () =>{
 //   return appAxios.post("/get-consultation-by-date");
 // }

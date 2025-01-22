@@ -19,9 +19,7 @@ import {
 import { useNavigate, useParams } from "react-router-dom";
 import useHttpRequest from "../hooks/useHttpRequest";
 import { useConsultantType } from "../shared/ConsultantTypeProvider";
-import axios from "axios";
-// import { chatsApi } from "../api";
-// import { getConsultations } from "../api";
+import { getConsultations } from "../api";
 
 export default function UserDetails() {
   const { data, fetchData } = useHttpRequest();
@@ -45,21 +43,18 @@ export default function UserDetails() {
     }
   }, [data]);
 
-  // useEffect(() => {
-  //   const fetchConsultations = async () => {
-  //     try {
-  //       const res = await fetchData("/api/v1/consultation/consultList", "GET");
-  //       console.log("Consultations =========================>", res);
-  //       if (res === undefined) {
-  //         console.error("Received undefined data from fetchData");
-  //       }
-  //     } catch (error) {
-  //       console.error("Error fetching consultations:", error);
-  //     }
-  //   };
-
-  //   fetchConsultations();
-  // }, []);
+// useEffect(()=>{
+//   const fetchData = async ()=>{
+//     try {
+//       const res = await getConsultations(1,10);
+//       console.log("=============checkdata",res.data.data.consultations)
+      
+//     } catch (error) {
+//       console.log("Error in fetching the consultation data",error);
+//     }
+//   }
+//   fetchData();
+// },[])
 
   const handleTabChange = (event, newValue) => {
     setValue(newValue);
@@ -127,9 +122,9 @@ export default function UserDetails() {
             >
               <Tab label="Profile" />
               <Tab label="Transactions" />
-              <Tab label="Chats" />
+              {/* <Tab label="Chats" /> */}
               <Tab label="Consultations" />
-              <Tab label="Wallet" />
+              {/* <Tab label="Wallet" /> */}
             </Tabs>
             {value === 0 && (
               <Box>
@@ -236,15 +231,15 @@ export default function UserDetails() {
               </Box>
             )}
             {value === 1 && (
-              <div className=" border p-4 rounded-md">
-                <div className=" ">
+              <div className=" border rounded-md">
+                <div className=" w-full">
                   <h2 className=" text-[24px] text-red-600 px-3 text-start font-semibold pb-2">
                     Wallet Transactions:{" "}
                     <span className="text-gray-900">
                       {userDetails.walletTransactions.length || 0}
                     </span>
                   </h2>
-                  <div className="max-h-[350px] overflow-y-auto">
+                  <div className="w-full max-h-[350px] overflow-y-auto">
                     {userDetails.walletTransactions &&
                     userDetails.walletTransactions.length > 0 ? (
                       userDetails.walletTransactions.map(
@@ -298,7 +293,7 @@ export default function UserDetails() {
                 </div>
 
                 <div>
-                  <p className="text-[24px] text-red-600 p-5 text-start font-semibold">
+                  <p className="text-[24px] text-red-600 text-start font-semibold">
                     Total Transactions:{" "}
                     <span className="text-red-900">
                       {userDetails.transactions?.length || 0}
@@ -308,7 +303,7 @@ export default function UserDetails() {
               </div>
             )}
 
-            {value === 2 && (
+            {/* {value === 2 && (
               <div className="flex-1 p-4 rounded-md">
                 <div>
                   <h2 className="text-[24px] text-red-600 px-3 text-start font-semibold pb-2">
@@ -325,9 +320,9 @@ export default function UserDetails() {
                   </p>
                 </div>
               </div>
-            )}
+            )} */}
 
-            {value === 3 && (
+            {value === 2 && (
               <div className="flex-1 p-4 items-center">
                 <div>
                   <h2 className="text-[24px] text-red-600 px-3 text-start font-semibold pb-2">
@@ -340,7 +335,7 @@ export default function UserDetails() {
               </div>
             )}
 
-            {value === 4 && (
+            {/* {value === 3 && (
               <div className="flex-1 p-4 items-center">
                 <div>
                   <h2 className="text-[24px] text-red-600 px-3 text-start font-semibold pb-2">
@@ -351,7 +346,7 @@ export default function UserDetails() {
                   </h2>
                 </div>
               </div>
-            )}
+            )} */}
           </Grid>
         </Grid>
         <Divider sx={{ my: 3 }} />
