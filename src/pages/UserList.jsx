@@ -13,24 +13,43 @@ function UserList() {
   const [totalUsers, setTotalUsers] = useState(0);
   const [paginationModel, setPaginationModel] = useState({
     pageSize: 5,
-    page: 1,
+    page: 0,
   });
 
   const navigate = useNavigate();
 
   useEffect(() => {
-    fetchAllUser(paginationModel.pageSize, paginationModel.page);
+    console.log(
+      "Fetching users for current pagination model:",
+      paginationModel
+    );
+    fetchAllUser(paginationModel.pageSize, paginationModel.page + 1);
   }, [paginationModel]);
 
   useEffect(() => {
     if (userList?.users) {
-      const filteredUsers = userList.users
-        .filter((item) => item.role.UserType !== "Admin")
+      console.log("User list before filtering:", userList);
+
+      const filteredUsers = userList?.users
+        .filter((item) => item.role?.UserType !== "Admin")
         .map((item) => ({ ...item, id: item._id }));
+
+      console.log("Filtered users:", filteredUsers);
       setUsers(filteredUsers);
-      setTotalUsers(filteredUsers.length);
+      setTotalUsers(userList?.totalUsers || filteredUsers.length);
     }
   }, [userList]);
+
+  // Log totalUsers after it's updated
+  useEffect(() => {
+    console.log("Total users ===>", totalUsers);
+  }, [totalUsers]);
+
+  const handleRefresh = () => {
+    console.log("Refresh button clicked!");
+    sessionStorage.removeItem("userList");
+    fetchAllUser(paginationModel.pageSize, paginationModel.page + 1);
+  };
 
   function CustomNoRowsOverlay() {
     return (
@@ -43,28 +62,20 @@ function UserList() {
           flexDirection: "column",
         }}
       >
-        <svg
-          style={{ flexShrink: 0 }}
-          width="240"
-          height="200"
-          viewBox="0 0 184 152"
-          aria-hidden
-          focusable="false"
-        ></svg>
         <Box sx={{ mt: 1 }}>No Rows</Box>
       </Box>
     );
   }
 
-  const handleRefresh = () => {
-    console.log("Refresh button clicked!");
-    window.location.reload();
-    // fetchAllUser(paginationModel.pageSize, paginationModel.page);
-  };
-
   return (
     <Box>
-      <Stack direction="row" spacing={2} justifyContent="flex-end" my={2} mr={6}>
+      <Stack
+        direction="row"
+        spacing={2}
+        justifyContent="flex-end"
+        my={2}
+        mr={6}
+      >
         <Button variant="contained" color="error" onClick={handleRefresh}>
           Refresh
         </Button>
@@ -126,7 +137,7 @@ function UserList() {
             ),
           },
         ]}
-        loading={!userList}
+        loading={userList === null}
         pageSizeOptions={[5, 10, 25, 50]}
         paginationModel={paginationModel}
         rowCount={totalUsers}
