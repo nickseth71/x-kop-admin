@@ -9,14 +9,16 @@ import { useAuth } from "../shared/AuthProvider.jsx";
 
 function Layout() {
   const navigate = useNavigate();
-  const location = useLocation(); 
+  const location = useLocation();
   const [goto, setGoto] = useState({ type: "dashboard", label: "Dashboard" });
 
   const { user, isAuthenticated, logout, setUser } = useAuth();
   const [showAccountModal, setShowAccountModal] = useState(false);
   const [showEditProfileModal, setShowEditProfileModal] = useState(false);
+  const [notificationCount, setNotificationCount] = useState(3);
+  const [showNotifications, setShowNotifications] = useState(false);
 
-  useEffect(() => {   
+  useEffect(() => {
     switch (location.pathname) {
       case "/":
         setGoto({ type: "dashboard", label: "Dashboard" });
@@ -27,9 +29,9 @@ function Layout() {
       case "/user-list":
         setGoto({ type: "user-list", label: "User List" });
         break;
-        case "/officer-absences":
-          setGoto({ type: "officer-absences", label: "Officer Absense" });
-          break;
+      case "/officer-absences":
+        setGoto({ type: "officer-absences", label: "Officer Absense" });
+        break;
       case "/settings":
         setGoto({ type: "settings", label: "Settings" });
         break;
@@ -40,6 +42,7 @@ function Layout() {
 
   const handleProfileClick = () => {
     setShowAccountModal((prev) => !prev);
+    setShowNotifications(false)
   };
 
   const handleCloseAccountModal = () => {
@@ -64,6 +67,9 @@ function Layout() {
     setShowAccountModal(false);
   };
 
+  const handleNotificationClick = () => {
+    setShowNotifications((prev) => !prev);
+  };
   const handleGoto = (type) => {
     switch (type) {
       case "dashboard":
@@ -78,11 +84,11 @@ function Layout() {
         setGoto({ type: "user-list", label: "User List" });
         navigate("/user-list");
         break;
-        case "officer-absences":
+      case "officer-absences":
         setGoto({ type: "officer-absences", label: "Officer Absences" });
         navigate("/officer-absences");
         break;
-        case "settings":
+      case "settings":
         setGoto({ type: "settings", label: "Settings" });
         navigate("/settings");
         break;
@@ -108,7 +114,7 @@ function Layout() {
 
   return (
     <div className="flex">
-      <div className="w-[20%] bg-red-900 h-[100vh]">
+      <div className="w-[20%] bg-red-900 h-auto">
         <div className="w-full h-[70px] flex justify-center items-center">
           <h2 className="text-white text-[24px] font-bold">LOGO</h2>
         </div>
@@ -153,23 +159,53 @@ function Layout() {
           >
             settings
           </li>
-          
         </ul>
       </div>
       <div className="w-[80%] h-auto">
         <div className="w-full h-[50px] flex justify-between items-center px-2">
+          {/* Left Section */}
           <div className="text-center mx-2 my-1 cursor-pointer flex gap-5 bg-red-900 px-10 py-1 rounded-2xl w-full">
             <h1 className="text-white pt-1">{goto.label}</h1>
           </div>
+
+          {/* Right Section */}
           <div className="text-center mx-2 my-1 flex gap-5 bg-red-900 px-10 py-1 rounded-2xl">
-            <p className="bg-slate-200 p-1 m-1 rounded-full hover:bg-red-400">
-              <MdOutlineNotificationsActive className="text-[18px] hover:text-[19px] text-red-600 hover:text-red-900" />
-            </p>
+            {/* Notification Icon */}
+            <div className="relative">
+              <p
+                className="bg-slate-200 p-1 m-1 rounded-full hover:bg-red-400 cursor-pointer"
+                onClick={handleNotificationClick}
+              >
+                <MdOutlineNotificationsActive className="text-[18px]  text-red-600 hover:text-red-900" />
+              </p>
+              {notificationCount > 0 && (
+                <span className="absolute top-[-8px] right-[-4px] bg-red-600 text-white text-xs rounded-full px-1.5 py-0.4">
+                  {notificationCount}
+                </span>
+              )}
+              {showNotifications && (
+                <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg z-50">
+                  <div className="py-1">
+                    <div className="px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                      Notification 1
+                    </div>
+                    <div className="px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                      Notification 2
+                    </div>
+                    <div className="px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                      Notification 3
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Profile Icon */}
             <p
               onClick={handleProfileClick}
-              className="bg-slate-200 p-1 m-1 rounded-full hover:bg-red-400"
+              className="bg-slate-200 p-1 m-1 rounded-full hover:bg-red-400 cursor-pointer"
             >
-              <FaRegCircleUser className="text-[18px] text-red-600 hover:text-red-900 hover:text-[19px]" />
+              <FaRegCircleUser className="text-[18px] text-red-600 hover:text-red-900" />
             </p>
           </div>
         </div>

@@ -7,15 +7,13 @@ function UserListProvider({ children }) {
   const [userList, setUserList] = useState(null);
   const { data, fetchData } = useHttpRequest();
 
-  const fetchAllUser = async (perPage = 5, page = 1) => {
+  const fetchAllUser = async (perPage = 10, page = 1) => {
     console.log(`Fetching data for perPage=${perPage}, page=${page}`);
-    const cachedData = sessionStorage.getItem("userList");
-    if (cachedData) {
-      console.log("Using cached data.");
-      setUserList(JSON.parse(cachedData));
-    } else {
-      const response = await fetchData(`/api/v1/users/get-all-user?perPage=${perPage}&page=${page}`);
-      console.log("API Response:", response);
+    const response = await fetchData(`/api/v1/users/get-all-user?perPage=${perPage}&page=${page}`);
+    console.log("API Response:", response);
+  
+    if (response) {
+      sessionStorage.setItem("userList", JSON.stringify(response));
     }
   };
 

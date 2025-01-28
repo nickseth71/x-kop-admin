@@ -29,14 +29,16 @@ function UserList() {
   useEffect(() => {
     if (userList?.users) {
       console.log("User list before filtering:", userList);
-
-      const filteredUsers = userList?.users
+  
+      const filteredUsers = userList.users
         .filter((item) => item.role?.UserType !== "Admin")
         .map((item) => ({ ...item, id: item._id }));
-
+  
       console.log("Filtered users:", filteredUsers);
       setUsers(filteredUsers);
-      setTotalUsers(userList?.totalUsers || filteredUsers.length);
+  
+      // Update totalUsers to reflect the number of filtered users
+      setTotalUsers(filteredUsers.length);
     }
   }, [userList]);
 
