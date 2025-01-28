@@ -12,34 +12,38 @@ function AuthPage() {
   const [showOtp, setShowOtp] = useState(false);
   const [otp, setOtp] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [otpTimer, setOtpTimer] = useState(30); // Timer for OTP expiry
+  const [otpTimer, setOtpTimer] = useState(30);
   const navigate = useNavigate();
 
   const notify = (message, type) => {
-    if (type === "success") {
-      toast.success(message, {
-        position: "top-right",
-        autoClose: 3000,
-        hideProgressBar: false,
-        closeOnClick: true,
-        pauseOnHover: false,
-        draggable: true,
-        theme: "colored",
-      });
-    } else {
-      toast.error(message, {
-        position: "top-right",
-        autoClose: 3000,
-        hideProgressBar: false,
-        closeOnClick: true,
-        pauseOnHover: false,
-        draggable: true,
-        theme: "colored",
-      });
-    }
+    toast[type](message, {
+      position: "top-right",
+      autoClose: 3000,
+      hideProgressBar: false,
+      closeOnClick: true,
+      pauseOnHover: false,
+      draggable: true,
+      theme: "colored",
+    });
   };
 
   const isValidMobile = /^[6-9]\d{9}$/.test(mobile);
+
+  const makeApiCall = async (url, data, successMessage) => {
+    setIsLoading(true);
+    try {
+      const res = await axios.post(`${Base_URI}${url}`, data);
+      notify(successMessage, "success");
+      return res.data;
+    } catch (error) {
+      const errorMessage =
+        error.response?.data?.message || error.message || "Something went wrong!";
+      notify(errorMessage, "error");
+      throw error;
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const handleSubmitPhone = async () => {
     if (!isValidMobile) {
@@ -47,50 +51,35 @@ function AuthPage() {
       return;
     }
 
-    setIsLoading(true);
     try {
-      const res = await axios.post(`${Base_URI}/api/v1/users/signin`, {
-        mobile,
-        role: "admin",
-      });
-      if (res.data.data.isOTP) {
+      const res = await makeApiCall("/api/v1/users/signin", { mobile, role: "admin" }, "OTP sent successfully!");
+      if (res.data.isOTP) {
         setShowOtp(true);
-        setOtpTimer(30); // Reset the OTP timer
-        startOtpTimer();
-        notify("OTP sent successfully!", "success");
+        setOtpTimer(30);
       }
     } catch (error) {
-      notify(error.response?.statusText || "Something went wrong!", "error");
-    } finally {
-      setIsLoading(false);
+      console.error("Failed to send OTP:", error);
     }
   };
 
   const handleSubmitOTP = async () => {
     if (otp.length !== 4) {
-      notify("Please enter a valid OTP!", "error");
+      notify("Please enter a valid 4-digit OTP!", "error");
       return;
     }
 
-    setIsLoading(true);
     try {
-      const res = await axios.post(`${Base_URI}/api/v1/users/verify`, {
-        mobile,
-        otp,
-      });
+      const res = await makeApiCall("/api/v1/users/verify", { mobile, otp }, "Login successful!");
       localStorage.setItem(
         "Authorized_data",
         JSON.stringify({
-          accessToken: res.data.data.accessToken,
-          refreshToken: res.data.data.refreshToken,
+          accessToken: res.data.accessToken,
+          refreshToken: res.data.refreshToken,
         })
       );
-      notify("Login successful!", "success");
       fetchUserData();
     } catch (error) {
-      notify(error.response?.data?.message || "OTP verification failed!", "error");
-    } finally {
-      setIsLoading(false);
+      console.error("Failed to verify OTP:", error);
     }
   };
 
@@ -124,23 +113,33 @@ function AuthPage() {
     })();
   }, []);
 
-  const startOtpTimer = () => {
-    const interval = setInterval(() => {
-      setOtpTimer((prev) => {
-        if (prev <= 1) {
-          clearInterval(interval);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-  };
+  useEffect(() => {
+    let interval;
+    if (showOtp && otpTimer > 0) {
+      interval = setInterval(() => {
+        setOtpTimer((prev) => (prev <= 1 ? 0 : prev - 1));
+      }, 1000);
+    }
+    return () => clearInterval(interval);
+  }, [showOtp, otpTimer]);
 
-  const handleResendOtp = () => {
+  const handleResendOtp = async () => {
     if (otpTimer === 0) {
-      handleSubmitPhone();
+      setIsLoading(true);
+      try {
+        await handleSubmitPhone();
+      } finally {
+        setIsLoading(false);
+      }
     } else {
       notify("Please wait for the timer to finish!", "error");
+    }
+  };
+
+  const handleOtpChange = (otp) => {
+    const numericOtp = otp.replace(/\D/g, "");
+    if (numericOtp.length <= 4) {
+      setOtp(numericOtp);
     }
   };
 
@@ -154,7 +153,7 @@ function AuthPage() {
           <div className="flex justify-center">
             <OtpInput
               value={otp}
-              onChange={setOtp}
+              onChange={handleOtpChange}
               numInputs={4}
               inputType="tel"
               renderSeparator={<span>-</span>}
@@ -164,8 +163,7 @@ function AuthPage() {
           </div>
           <div className="flex justify-center mt-3">
             <p className="text-white">
-              Resend OTP in:{" "}
-              <span className="font-bold">{otpTimer}s</span>
+              Resend OTP in: <span className="font-bold">{otpTimer}s</span>
             </p>
           </div>
           <div className="flex justify-center mt-5">
@@ -188,6 +186,15 @@ function AuthPage() {
               Resend OTP
             </button>
           </div>
+          <div className="flex justify-center mt-3">
+            <button
+              className="text-blue-400 underline"
+              onClick={() => setShowOtp(false)}
+              disabled={isLoading}
+            >
+              Back to Mobile Input
+            </button>
+          </div>
         </div>
       ) : (
         <div className="w-1/4 bg-slate-900 rounded-2xl py-5">
@@ -202,7 +209,7 @@ function AuthPage() {
                 const formatted = e.target.value.replace(/\D/g, "");
                 if (formatted.length <= 10) setMobile(formatted);
               }}
-              placeholder="Enter your phone"
+              placeholder="Enter your 10-digit mobile number"
               className="rounded-2xl px-4 leading-10 w-[100%] mx-10"
             />
           </div>

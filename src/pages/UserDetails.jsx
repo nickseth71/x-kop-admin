@@ -9,12 +9,13 @@ import {
   Avatar,
   Grid,
   Divider,
-  IconButton,
-  Paper,
   FormControlLabel,
   Switch,
   Select,
   MenuItem,
+  Paper,
+  Snackbar,
+  Alert,
 } from "@mui/material";
 import { useNavigate, useParams } from "react-router-dom";
 import useHttpRequest from "../hooks/useHttpRequest";
@@ -22,20 +23,23 @@ import { useConsultantType } from "../shared/ConsultantTypeProvider";
 import { getConsultations } from "../api";
 
 export default function UserDetails() {
-  const { data, fetchData } = useHttpRequest();
+  const { data, fetchData, error, loading } = useHttpRequest();
   const { id } = useParams();
   const [userDetails, setUserDetails] = useState(null);
-  const [value, setValue] = useState(0);
+  const [activeTab, setActiveTab] = useState(0);
+  const [selectedType, setSelectedType] = useState("Select Officer Type");
+  const [snackbarOpen, setSnackbarOpen] = useState(false);
+  const [snackbarMessage, setSnackbarMessage] = useState("");
+  const [snackbarSeverity, setSnackbarSeverity] = useState("success");
   const navigate = useNavigate();
   const { consultantTypes } = useConsultantType();
-  const [selectedType, setSelectedType] = useState("Select Officer Type");
 
   useEffect(() => {
     fetchData(`/api/v1/users/singleUser/${id}`, "GET");
   }, [id]);
 
   useEffect(() => {
-    if (data && data?._id) {
+    if (data?._id) {
       setUserDetails(data);
       if (data?.officerDetails?.ConsultationTypeID) {
         setSelectedType(data.officerDetails.ConsultationTypeID);
@@ -43,31 +47,18 @@ export default function UserDetails() {
     }
   }, [data]);
 
-// useEffect(()=>{
-//   const fetchData = async ()=>{
-//     try {
-//       const res = await getConsultations(1,10);
-//       console.log("=============checkdata",res.data.data.consultations)
-      
-//     } catch (error) {
-//       console.log("Error in fetching the consultation data",error);
-//     }
-//   }
-//   fetchData();
-// },[])
-
   const handleTabChange = (event, newValue) => {
-    setValue(newValue);
+    setActiveTab(newValue);
   };
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    setUserDetails({ ...userDetails, [name]: value });
+    setUserDetails((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleSwitchChange = (e) => {
     const { name, checked } = e.target;
-    setUserDetails({ ...userDetails, [name]: checked });
+    setUserDetails((prev) => ({ ...prev, [name]: checked }));
   };
 
   const handleConsultantTypeChange = (event) => {
@@ -77,18 +68,23 @@ export default function UserDetails() {
   const handleSave = async (e) => {
     e.preventDefault();
     try {
-      let obj_req = {};
-      if (selectedType !== "Select Officer Type") {
-        obj_req["officer_details"] = {
-          ConsultationTypeID: selectedType,
-        };
-      }
-      obj_req["userData"] = { isActive: userDetails?.isActive };
-      obj_req["userId"] = userDetails?._id;
-      await fetchData("/api/v1/users/update-user", "PATCH", obj_req);
-      console.log("Updated data:", userDetails);
+      const updateData = {
+        userId: userDetails?._id,
+        userData: { isActive: userDetails?.isActive },
+        ...(selectedType !== "Select Officer Type" && {
+          officer_details: { ConsultationTypeID: selectedType },
+        }),
+      };
+
+      await fetchData("/api/v1/users/update-user", "PATCH", updateData);
+      setSnackbarMessage("User details updated successfully!");
+      setSnackbarSeverity("success");
+      setSnackbarOpen(true);
     } catch (error) {
-      console.error("Failed to save user details:", error);
+      setSnackbarMessage("Failed to update user details.");
+      setSnackbarSeverity("error");
+      setSnackbarOpen(true);
+      console.error("Error:", error);
     }
   };
 
@@ -96,6 +92,13 @@ export default function UserDetails() {
     const date = new Date(dateString);
     return isNaN(date.getTime()) ? "" : date.toLocaleString();
   };
+
+  const handleSnackbarClose = () => {
+    setSnackbarOpen(false);
+  };
+
+  if (loading) return <Typography>Loading...</Typography>;
+  if (error) return <Typography color="error">Error: {error.message}</Typography>;
 
   return (
     <Box sx={{ padding: 3 }}>
@@ -113,7 +116,7 @@ export default function UserDetails() {
           </Grid>
           <Grid item xs={12} md={8}>
             <Tabs
-              value={value}
+              value={activeTab}
               onChange={handleTabChange}
               indicatorColor="primary"
               textColor="primary"
@@ -122,87 +125,42 @@ export default function UserDetails() {
             >
               <Tab label="Profile" />
               <Tab label="Transactions" />
-              {/* <Tab label="Chats" /> */}
               <Tab label="Consultations" />
-              {/* <Tab label="Wallet" /> */}
             </Tabs>
-            {value === 0 && (
+
+            {activeTab === 0 && (
               <Box>
                 <Grid container spacing={2}>
+                  {[
+                    { label: "Email", value: userDetails?.email },
+                    { label: "Login Time", value: formatDate(userDetails?.loginTimeDate) },
+                    { label: "Role", value: userDetails?.userRoleId?.UserType },
+                    { label: "Logout Time", value: formatDate(userDetails?.logoutTimeDate) },
+                    { label: "Wallet Balance", value: `₹${userDetails?.wallet || "0"}` },
+                    { label: "Last Updated", value: new Date(userDetails?.updatedAt).toLocaleString() },
+                    { label: "Mobile", value: userDetails?.mobile },
+                  ].map((item, index) => (
+                    <Grid item xs={12} sm={6} key={index}>
+                      <Typography variant="body1">
+                        <strong>{item.label}:</strong> {item.value || "N/A"}
+                      </Typography>
+                    </Grid>
+                  ))}
+
                   <Grid item xs={12} sm={6}>
-                    <Typography variant="body1">
-                      <strong>Email:</strong> {userDetails?.email}
-                    </Typography>
-                  </Grid>
-                  <Grid item xs={12} sm={6}>
-                    <Typography variant="body1">
-                      <strong>Login Time:</strong>{" "}
-                      {formatDate(userDetails?.loginTimeDate) || ""}
-                    </Typography>
-                  </Grid>
-                  <Grid item xs={12} sm={6}>
-                    <Typography variant="body1">
-                      <strong>Role:</strong> {userDetails?.userRoleId?.UserType}
-                    </Typography>
-                  </Grid>
-                  <Grid item xs={12} sm={6}>
-                    <Typography variant="body1">
-                      <strong>Logout Time:</strong>{" "}
-                      {formatDate(userDetails?.logoutTimeDate) || ""}
-                    </Typography>
-                  </Grid>
-                  <Grid item xs={12} sm={6}>
-                    <Typography variant="body1">
-                      <strong>Wallet Balance:</strong> ₹
-                      {userDetails?.wallet || "0"}
-                    </Typography>
-                  </Grid>
-                  <Grid item xs={12} sm={6}>
-                    <Typography variant="body1">
-                      <strong>Last Updated:</strong>{" "}
-                      {new Date(userDetails?.updatedAt).toLocaleString()}
-                    </Typography>
-                  </Grid>
-                  <Grid item xs={12} sm={6}>
-                    <Typography variant="body1">
-                      <strong>Mobile:</strong> {userDetails?.mobile}
-                    </Typography>
-                  </Grid>
-                  <Grid item xs={12} sm={6}>
-                    <strong>Active Status:</strong>
                     <FormControlLabel
-                      labelPlacement="start"
                       control={
                         <Switch
                           checked={userDetails?.isActive || false}
                           onChange={handleSwitchChange}
                           name="isActive"
-                          sx={{
-                            "& .MuiSwitch-switchBase.Mui-checked": {
-                              color: "green",
-                              "&:hover": {
-                                backgroundColor: "rgba(0, 128, 0, 0.08)",
-                              },
-                            },
-                            "& .MuiSwitch-switchBase": {
-                              color: "red",
-                              "&:hover": {
-                                backgroundColor: "rgba(255, 0, 0, 0.08)",
-                              },
-                            },
-                            "& .MuiSwitch-track": {
-                              backgroundColor: "red",
-                            },
-                            "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track":
-                              {
-                                backgroundColor: "green",
-                              },
-                          }}
+                          color="primary"
                         />
                       }
-                      // label="Active"
+                      label="Active Status"
                     />
                   </Grid>
+
                   {userDetails?.userRoleId?.UserType === "Officer" && (
                     <Grid item xs={12} sm={6}>
                       <Typography variant="body1">
@@ -210,17 +168,13 @@ export default function UserDetails() {
                       </Typography>
                       <Select
                         fullWidth
-                        name="consultantTypeName"
                         value={selectedType}
                         onChange={handleConsultantTypeChange}
                         sx={{ minWidth: 200 }}
-                        className="scrolling-touch"
                       >
-                        <MenuItem value="Select Officer Type">
-                          Select Officer Type
-                        </MenuItem>
-                        {consultantTypes.map((type, index) => (
-                          <MenuItem key={index} value={type._id}>
+                        <MenuItem value="Select Officer Type">Select Officer Type</MenuItem>
+                        {consultantTypes.map((type) => (
+                          <MenuItem key={type._id} value={type._id}>
                             {type.ConsultationTypeName}
                           </MenuItem>
                         ))}
@@ -228,136 +182,55 @@ export default function UserDetails() {
                     </Grid>
                   )}
                 </Grid>
+                <Box sx={{ textAlign: "right", marginTop: 3 }}>
+                  <Button variant="contained" color="primary" onClick={handleSave}>
+                    Save
+                  </Button>
+                </Box>
               </Box>
             )}
-            {value === 1 && (
-              <div className=" border rounded-md">
-                <div className=" w-full">
-                  <h2 className=" text-[24px] text-red-600 px-3 text-start font-semibold pb-2">
-                    Wallet Transactions:{" "}
-                    <span className="text-gray-900">
-                      {userDetails.walletTransactions.length || 0}
-                    </span>
-                  </h2>
-                  <div className="w-full max-h-[350px] overflow-y-auto">
-                    {userDetails.walletTransactions &&
-                    userDetails.walletTransactions.length > 0 ? (
-                      userDetails.walletTransactions.map(
-                        (transaction, index) => (
-                          <div
-                            key={transaction._id}
-                            className="mb-4 p-2 border-b rounded "
-                          >
-                            <p>
-                              <strong>Transaction: {index + 1}</strong>
-                            </p>
-                            <p>
-                              <span className="text-md font-semibold">
-                                Amount:{" "}
-                              </span>
-                              {transaction.amount}
-                            </p>
-                            <p>
-                              <span className="text-md font-semibold">
-                                Type:
-                              </span>{" "}
-                              {transaction.type}
-                            </p>
-                            <p>
-                              <span className="text-md font-semibold">
-                                Amount Source:{" "}
-                              </span>
-                              <span
-                                className={
-                                  transaction.description
-                                    ? "text-green-600"
-                                    : "text-gray-800"
-                                }
-                              >
-                                {transaction.description || "Wallet"}
-                              </span>
-                            </p>
-                            <p>
-                              <span className="text-md font-semibold">
-                                Date:{" "}
-                              </span>
-                              {new Date(transaction.date).toLocaleDateString()}
-                            </p>
-                          </div>
-                        )
-                      )
-                    ) : (
-                      <p className="text-center">No transactions available.</p>
-                    )}
-                  </div>
-                </div>
 
-                <div>
-                  <p className="text-[24px] text-red-600 text-start font-semibold">
-                    Total Transactions:{" "}
-                    <span className="text-red-900">
-                      {userDetails.transactions?.length || 0}
-                    </span>
-                  </p>
-                </div>
-              </div>
+            {activeTab === 1 && (
+              <Box>
+                <Typography variant="h6" sx={{ marginBottom: 2 }}>
+                  Wallet Transactions: {userDetails?.walletTransactions?.length || 0}
+                </Typography>
+                {userDetails?.walletTransactions?.length > 0 ? (
+                  userDetails.walletTransactions.map((transaction, index) => (
+                    <Box key={transaction._id} sx={{ marginBottom: 2, padding: 2, borderBottom: 1, borderColor: "divider" }}>
+                      <Typography><strong>Transaction {index + 1}</strong></Typography>
+                      <Typography>Amount: {transaction.amount}</Typography>
+                      <Typography>Type: {transaction.type}</Typography>
+                      <Typography>Source: {transaction.description || "Wallet"}</Typography>
+                      <Typography>Date: {new Date(transaction.date).toLocaleDateString()}</Typography>
+                    </Box>
+                  ))
+                ) : (
+                  <Typography>No transactions available.</Typography>
+                )}
+              </Box>
             )}
 
-            {/* {value === 2 && (
-              <div className="flex-1 p-4 rounded-md">
-                <div>
-                  <h2 className="text-[24px] text-red-600 px-3 text-start font-semibold pb-2">
-                    Total Chats:{" "}
-                    <span className="text-gray-900">
-                      {userDetails.chats?.length || 0}
-                    </span>
-                  </h2>
-
-                  <p>
-                    {userDetails.chats.map((chat, index) => {
-                      <p key={chat.id}></p>;
-                    })}
-                  </p>
-                </div>
-              </div>
-            )} */}
-
-            {value === 2 && (
-              <div className="flex-1 p-4 items-center">
-                <div>
-                  <h2 className="text-[24px] text-red-600 px-3 text-start font-semibold pb-2">
-                    Total Consultant:{" "}
-                    <span className="text-gray-900">
-                      {userDetails.consultations?.length || 0}
-                    </span>
-                  </h2>
-                </div>
-              </div>
+            {activeTab === 2 && (
+              <Box>
+                <Typography variant="h6">
+                  Total Consultations: {userDetails?.consultations?.length || 0}
+                </Typography>
+              </Box>
             )}
-
-            {/* {value === 3 && (
-              <div className="flex-1 p-4 items-center">
-                <div>
-                  <h2 className="text-[24px] text-red-600 px-3 text-start font-semibold pb-2">
-                    Wallet Balance:{" "}
-                    <span className="text-gray-900">
-                      ₹<span className="pl-1">{userDetails.wallet || 0}</span>
-                    </span>
-                  </h2>
-                </div>
-              </div>
-            )} */}
           </Grid>
         </Grid>
-        <Divider sx={{ my: 3 }} />
-        {value === 0 && (
-          <Box sx={{ textAlign: "right", marginTop: 3 }}>
-            <Button variant="contained" color="primary" onClick={handleSave}>
-              Save
-            </Button>
-          </Box>
-        )}
       </Paper>
+
+      <Snackbar
+        open={snackbarOpen}
+        autoHideDuration={6000}
+        onClose={handleSnackbarClose}
+      >
+        <Alert onClose={handleSnackbarClose} severity={snackbarSeverity}>
+          {snackbarMessage}
+        </Alert>
+      </Snackbar>
     </Box>
   );
 }
