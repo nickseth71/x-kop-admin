@@ -2,13 +2,15 @@ import React, { useEffect, useState } from 'react';
 import TotalUsers from '../components/dashboard/TotalUsers';
 import { getAllUsers } from './../api';  
 import { FaUser, FaUserCheck, FaUserShield, FaUserCog } from 'react-icons/fa';
+import { useLoading } from '../shared/LoadingProvider';
 
 const Dashboard = () => {
   const [users, setUsers] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { loading, setLoading } = useLoading(); // Use global loading state
 
   useEffect(() => {
     const fetchTotalUsers = async () => {
+      setLoading(true); // Show loading
       try {
         const response = await getAllUsers(); 
         console.log("API Response:", response.data.data.users);
@@ -16,7 +18,7 @@ const Dashboard = () => {
       } catch (err) {
         console.error("Error fetching total users:", err);
       } finally {
-        setLoading(false);
+        setLoading(false); // Hide loading
       }
     };
 
@@ -28,10 +30,6 @@ const Dashboard = () => {
   const getActiveCustomers = () => users.filter(user => user.role?.UserType !== "Admin" && user.role?.UserType === "User" && user.isActive).length;
   const getTotalOfficers = () => users.filter(user => user.role?.UserType !== "Admin" && user.role?.UserType === "Officer").length;
   const getActiveOfficers = () => users.filter(user => user.role?.UserType !== "Admin" && user.role?.UserType === "Officer" && user.isActive).length;
-
-  if (loading) {
-    return <div>Loading...</div>;
-  }
 
   return (
     <div className="min-h-screen bg-white p-8">
