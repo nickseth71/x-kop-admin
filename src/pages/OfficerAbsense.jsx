@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Box, Button, MenuItem, Select } from "@mui/material";
+import { Box, MenuItem, Select } from "@mui/material";
 import { DataGrid } from "@mui/x-data-grid";
 import {
   getAbsenseOfficers,
@@ -25,7 +25,7 @@ const OfficerAbsence = () => {
     const fetchData = async () => {
       try {
         const response = await getAbsenseOfficers();
-        const officersArray = response.data.data || [];
+        const officersArray = response.data?.data || [];
         const currentDate = new Date();
         const validAbsences = [];
 
@@ -113,18 +113,16 @@ const OfficerAbsence = () => {
               border: "none",
               outline: "none",
               boxShadow: "none",
-              width: "100%",  // Makes the select box responsive within the grid
+              width: "100%",
+              height: "100%",
+              "& .MuiSelect-select": {
+                padding: "8px",
+              },
             }}
           >
-            <MenuItem className="border-none outline-none" value="Approved">
-              Accepted
-            </MenuItem>
-            <MenuItem className="border-none outline-none" value="Pending">
-              Pending
-            </MenuItem>
-            <MenuItem className="border-none outline-none" value="Rejected">
-              Rejected
-            </MenuItem>
+            <MenuItem value="Approved">Accepted</MenuItem>
+            <MenuItem value="Pending">Pending</MenuItem>
+            <MenuItem value="Rejected">Rejected</MenuItem>
           </Select>
         );
       },
@@ -134,24 +132,28 @@ const OfficerAbsence = () => {
   return (
     <Box
       sx={{
-        height: "100%",
+        height: "auto",
         width: "100%",
-        paddingLeft: { xs: "5px", sm: "10px", md: "20px" }, 
+        paddingLeft: { xs: "5px", sm: "10px", md: "20px" },
         paddingRight: { xs: "5px", sm: "10px", md: "20px" },
-        paddingTop:{xs:"5px",sm:"10px",md:"20px"}
+        paddingTop: { xs: "5px", sm: "10px", md: "20px" },
       }}
     >
       <DataGrid
         rows={absenceOfficers}
         loading={loading}
         columns={columns}
-        pageSize={5}
-        rowsPerPageOptions={[5, 10, 15]}
+        initialState={{
+          pagination: {
+            paginationModel: { pageSize: 5, page: 0 },
+          },
+        }}
+        pageSizeOptions={[5, 10, 15]}
         getRowId={(row) => row.id}
         sx={{
-          width: "100%",  
-          maxWidth: "1200px", 
-          margin: "0 auto", 
+          width: "100%",
+          maxWidth: "1200px",
+          margin: "0 auto",
         }}
       />
     </Box>
