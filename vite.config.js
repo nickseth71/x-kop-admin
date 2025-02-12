@@ -7,6 +7,8 @@ export default defineConfig({
     outDir: 'dist'
   },
   server: {
-    historyApiFallback: true 
-  }
+    historyApiFallback: true // Works only in dev mode
+  },
+  base: '/' // Ensure correct base path
 });
+
