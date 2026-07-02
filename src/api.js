@@ -100,7 +100,7 @@ export const removeAbsenseFromOfficer = async (officerId, absenseId) => {
 
 export const getConsultations = async (page = 1, limit = 10) => {
   return appAxios.get("/api/v1/consultation/consultList", {
-    params:{page,limit},
+    params: { page, limit },
     headers: { "Content-Type": "multipart/form-data" },
   });
 };
