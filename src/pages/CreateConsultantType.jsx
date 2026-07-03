@@ -35,38 +35,66 @@ function CreateConsultantType() {
 
   return (
     <>
-      <Box sx={{ height: 400, width: "100%" ,padding:"20px"}}>
+      {/* <Box sx={{ height: 400, width: "100%" ,padding:"20px"}}> */}
+    <Box sx={{
+    width: "100%",
+    height: "calc(100vh - 220px)", // adjust based on your header height
+    bgcolor: "white",
+    borderRadius: 3,
+    boxShadow: 3,
+    p: 2,
+    overflow: "hidden",
+  }}
+>
         <DataGrid
           rows={consultantTypes}
           columns={[
             {
               field: "ConsultationTypeName",
               headerName: "Consultant Type Name",
-              width: 400,
+              width: 420,
             },
             {
               field: "FeePerMinute",
               headerName: "Fee Per Minute",
-              width: 400,
+              width: 180,
               renderCell: (params) => (
                 <h1 className="px-2">{currencySymbol} {params.value}</h1>
               ),
             },
+            // {
+            //   field: "IsActive",
+            //   headerName: "Status",
+            //   width: 220,
+            //   renderCell: (params) => (
+            //     <FormControlLabel
+            //       control={<Switch checked={params.value} disabled />}
+            //       label={params.value ? "Active" : "Inactive"}
+            //     />
+            //   ),
+            // },
             {
-              field: "IsActive",
-              headerName: "Status",
-              width: 200,
-              renderCell: (params) => (
-                <FormControlLabel
-                  control={<Switch checked={params.value} disabled />}
-                  label={params.value ? "Active" : "Inactive"}
-                />
-              ),
-            },
+  field: "IsActive",
+  headerName: "Status",
+  width: 220,
+  renderCell: (params) => (
+    <FormControlLabel
+      control={
+        <Switch
+          checked={params.row.IsActive}
+          onChange={(e) =>
+            handleStatusChange(params.row, e.target.checked)
+          }
+        />
+      }
+      label={params.row.IsActive ? "Active" : "Inactive"}
+    />
+  ),
+},
             {
               field: "actions",
               headerName: "Actions",
-              width: 250,
+              width: 240,
               renderCell: (params) => (
                 <>
                   <Button
