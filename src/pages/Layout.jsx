@@ -248,7 +248,7 @@
 
 // New COde
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   Outlet,
   useNavigate,
@@ -288,8 +288,9 @@ function Layout() {
   const [showAccountModal, setShowAccountModal] = useState(false);
   const [showEditProfileModal, setShowEditProfileModal] = useState(false);
 
-  const [notificationCount] = useState(3);
+  const [notificationCount, setNotificationCount] = useState(0);
   const [showNotifications, setShowNotifications] = useState(false);
+  const notificationRef = useRef(null);
 
   useEffect(() => {
     switch (location.pathname) {
@@ -336,10 +337,18 @@ function Layout() {
     }
   }, [location.pathname]);
 
+  // const handleProfileClick = () => {
+  //   setShowAccountModal((prev) => !prev);
+  //   setShowNotifications(false);
+  // };
   const handleProfileClick = () => {
-    setShowAccountModal((prev) => !prev);
-    setShowNotifications(false);
-  };
+  setShowAccountModal((prev) => {
+    console.log("New value:", !prev);
+    return !prev;
+  });
+
+  setShowNotifications(false);
+};
 
   const handleCloseAccountModal = () => {
     setShowAccountModal(false);
@@ -366,6 +375,22 @@ function Layout() {
   const handleNotificationClick = () => {
     setShowNotifications((prev) => !prev);
   };
+  useEffect(() => {
+  const handleClickOutside = (event) => {
+    if (
+      notificationRef.current &&
+      !notificationRef.current.contains(event.target)
+    ) {
+      setShowNotifications(false);
+    }
+  };
+
+  document.addEventListener("mousedown", handleClickOutside);
+
+  return () => {
+    document.removeEventListener("mousedown", handleClickOutside);
+  };
+}, []);
 
   const handleGoto = (type) => {
     switch (type) {
@@ -431,7 +456,7 @@ function Layout() {
 
         {/* ================= SIDEBAR ================= */}
 
-        <aside className=" w-[270px] min-w-[270px] max-w-[270px] h-screen bg-[#9EA5D3] flex-shrink-0 px-6 py-8 flex flex-col shadow-xl">
+        <aside className=" w-[270px] min-w-[270px] max-w-[270px] h-screen bg-[black] flex-shrink-0 px-6 py-8 flex flex-col shadow-xl">
 
           {/* Logo */}
 
@@ -455,7 +480,7 @@ function Layout() {
 
               ${
                 goto.type === "dashboard"
-                  ? "bg-white shadow-lg text-[#6D75B4]"
+                  ? "bg-white shadow-lg text-[black]"
                   : "text-white hover:bg-white/20"
               }`}
             >
@@ -473,7 +498,7 @@ function Layout() {
 
               ${
                 goto.type === "user-consultant"
-                  ? "bg-white shadow-lg text-[#6D75B4]"
+                  ? "bg-white shadow-lg text-[black]"
                   : "text-white hover:bg-white/20"
               }`}
             >
@@ -491,7 +516,7 @@ function Layout() {
 
               ${
                 goto.type === "user-list"
-                  ? "bg-white shadow-lg text-[#6D75B4]"
+                  ? "bg-white shadow-lg text-[black]"
                   : "text-white hover:bg-white/20"
               }`}
             >
@@ -509,7 +534,7 @@ function Layout() {
 
               ${
                 goto.type === "officer-absences"
-                  ? "bg-white shadow-lg text-[#6D75B4]"
+                  ? "bg-white shadow-lg text-[black]"
                   : "text-white hover:bg-white/20"
               }`}
             >
@@ -527,7 +552,7 @@ function Layout() {
 
               ${
                 goto.type === "settings"
-                  ? "bg-white shadow-lg text-[#6D75B4]"
+                  ? "bg-white shadow-lg text-[black]"
                   : "text-white hover:bg-white/20"
               }`}
             >
@@ -545,7 +570,9 @@ function Layout() {
 
         {/* ================= MAIN CONTENT ================= */}
 
-        <main className="flex-1 p-8">
+        {/* <main className="flex-1 p-8"> */}
+        {/* <main className="flex-1 min-w-0 overflow-hidden p-8"> */}
+        <main className="flex-1 min-w-0 h-screen overflow-hidden p-8 flex flex-col">
 
           {/* Top Navbar */}
 
@@ -567,7 +594,7 @@ function Layout() {
 
               {/* Notifications */}
 
-              <div className="relative">
+              <div className="relative" ref={notificationRef}>
 
                 <button
                   onClick={handleNotificationClick}
@@ -576,11 +603,14 @@ function Layout() {
                   <Bell className="text-[#6D75B4]" />
                 </button>
 
-                {notificationCount > 0 && (
+                {/* {notificationCount > 0 && (
                   <div className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-red-600 text-white text-xs flex justify-center items-center">
                     {notificationCount}
                   </div>
-                )}
+                )} */}
+                {notificationCount > 0 && (
+                  <span className="absolute top-1 right-1 h-3 w-3 rounded-full bg-red-500 border-2 border-white"></span>
+                  )}
 
                 {showNotifications && (
                   <div className="absolute right-0 mt-3 w-72 bg-white rounded-2xl shadow-xl overflow-hidden z-50">
@@ -589,7 +619,7 @@ function Layout() {
                       Notifications
                     </div>
 
-                    <div className="px-5 py-4 hover:bg-[#EEF0FF] cursor-pointer">
+                    {/* <div className="px-5 py-4 hover:bg-[#EEF0FF] cursor-pointer">
                       User Registered
                     </div>
 
@@ -599,7 +629,7 @@ function Layout() {
 
                     <div className="px-5 py-4 hover:bg-[#EEF0FF] cursor-pointer">
                       Consultant Updated
-                    </div>
+                    </div> */}
 
                   </div>
                 )}
@@ -609,13 +639,19 @@ function Layout() {
               {/* Profile */}
 
               <button
-                onClick={handleProfileClick}
-                className="w-12 h-12 rounded-full bg-[#EEF0FF] flex justify-center items-center hover:scale-105 transition"
-              >
-                <CircleUserRound
-                  className="text-[#6D75B4]"
-                />
-              </button>
+  onClick={handleProfileClick}
+  className="w-12 h-12 rounded-full bg-[#EEF0FF] flex justify-center items-center overflow-hidden hover:scale-105 transition"
+>
+  {user?.avatar ? (
+    <img
+      src={user.avatar}
+      alt="Profile"
+      className="w-full h-full object-cover rounded-full"
+    />
+  ) : (
+    <CircleUserRound className="text-[#6D75B4]" />
+  )}
+</button>
 
             </div>
 
@@ -623,9 +659,12 @@ function Layout() {
 
           {/* Page Content */}
 
-          <div className="mt-8">           
+          {/* <div className="mt-8">           
              <Outlet />
-          </div>
+          </div> */}
+          <div className="flex-1 mt-8 overflow-hidden">
+  <Outlet />
+</div>
         </main>
       </div>
 

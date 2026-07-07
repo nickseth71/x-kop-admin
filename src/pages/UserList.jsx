@@ -6,17 +6,38 @@ import FormControlLabel from "@mui/material/FormControlLabel";
 import Switch from "@mui/material/Switch";
 import { Box, Button, Stack } from "@mui/material";
 import { useNavigate } from "react-router-dom";
+import TextField from "@mui/material/TextField";
+import InputAdornment from "@mui/material/InputAdornment";
+import SearchIcon from "@mui/icons-material/Search";
 
 function UserList() {
   const { userList, fetchAllUser } = useUserList();
   const [users, setUsers] = useState([]);
   const [totalUsers, setTotalUsers] = useState(0);
+  const [search, setSearch] = useState("");
+  const [filteredRows, setFilteredRows] = useState([]);
   const [paginationModel, setPaginationModel] = useState({
-    pageSize: 5,
+    pageSize: 10,
     page: 0,
   });
 
   const navigate = useNavigate();
+  // seach button
+  const handleSearch = () => {
+  const searchText = search.trim().toLowerCase();
+
+  if (!searchText) {
+    setFilteredRows(users);
+    return;
+  }
+
+  const result = users.filter((user) =>
+    user.name?.toLowerCase().includes(searchText) ||
+    user.mobile?.includes(searchText)
+  );
+
+  setFilteredRows(result);
+};
 
   useEffect(() => {
     console.log(
@@ -35,10 +56,13 @@ function UserList() {
         .map((item) => ({ ...item, id: item._id }));
   
       console.log("Filtered users:", filteredUsers);
-      setUsers(filteredUsers);
+     
   
       // Update totalUsers to reflect the number of filtered users
-      setTotalUsers(filteredUsers.length);
+      // setTotalUsers(filteredUsers.length);
+       setUsers(filteredUsers);
+      setTotalUsers(userList.totalUsers);
+      setFilteredRows(filteredUsers);
     }
   }, [userList]);
 
@@ -68,88 +92,124 @@ function UserList() {
       </Box>
     );
   }
+  const filteredUsers = users.filter((user) => {
+  const searchText = search.toLowerCase();
 
   return (
-    <Box>
-      <Stack
-        direction="row"
-        spacing={2}
-        justifyContent="flex-end"
-        my={2}
-        mr={6}
-      >
-        <Button variant="contained" color="error" onClick={handleRefresh}>
-          Refresh
-        </Button>
-      </Stack>
-      <DataGrid
-        className="m-10"
-        rows={users}
-        columns={[
-          {
-            field: "name",
-            headerName: "User Name",
-            width: 200,
-          },
-          {
-            field: "mobile",
-            headerName: "Mobile",
-            width: 200,
-          },
-          {
-            field: "role",
-            headerName: "Role",
-            width: 200,
-            renderCell: (params) => (
-              <span>{params.value?.UserType || "NA"}</span>
-            ),
-          },
-          {
-            field: "isOnline",
-            headerName: "Online",
-            width: 200,
-            renderCell: (params) => (
-              <span>{params.value ? "Online" : "Offline"}</span>
-            ),
-          },
-          {
-            field: "isActive",
-            headerName: "Status",
-            width: 200,
-            renderCell: (params) => (
-              <FormControlLabel
-                control={<Switch checked={params.value} disabled />}
-                label={params.value ? "Active" : "Inactive"}
-              />
-            ),
-          },
-          {
-            field: "actions",
-            headerName: "Actions",
-            width: 250,
-            renderCell: (params) => (
-              <Button
-                variant="outlined"
-                startIcon={<EditNoteIcon />}
-                onClick={() => navigate(`/user-details/${params.row.id}`)}
-                color="success"
-              >
-                Edit
-              </Button>
-            ),
-          },
-        ]}
-        loading={userList === null}
-        pageSizeOptions={[5, 10, 25, 50]}
-        paginationModel={paginationModel}
-        rowCount={totalUsers}
-        paginationMode="server"
-        onPaginationModelChange={setPaginationModel}
-        components={{
-          NoRowsOverlay: CustomNoRowsOverlay,
+    user.name?.toLowerCase().includes(searchText) ||
+    user.mobile?.toLowerCase().includes(searchText)
+  );
+});
+  return (
+    
+    <Box
+  sx={{
+    width: "100%",
+    height: "80%",
+  }}
+>
+  {/* for search bar */}
+  <Box
+      sx={{
+        mb: 2,
+        width: 400,
+      }}
+      
+    >
+      <TextField
+        fullWidth
+        placeholder="Search by name or mobile..."
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        InputProps={{
+          startAdornment: (
+            <InputAdornment position="start">
+              <SearchIcon />
+            </InputAdornment>
+          ),
         }}
       />
     </Box>
+    
+
+
+  <DataGrid
+    rows={filteredUsers}
+    columns={[
+  {
+    field: "name",
+    headerName: "User Name",
+    flex: 1,
+    minWidth: 180,
+  },
+  {
+    field: "mobile",
+    headerName: "Mobile",
+    flex: 1,
+    minWidth: 170,
+  },
+  {
+    field: "role",
+    headerName: "Role",
+    flex: 1,
+    minWidth: 150,
+    renderCell: (params) => (
+      <span>{params.value?.UserType || "NA"}</span>
+    ),
+  },
+  {
+    field: "isOnline",
+    headerName: "Online",
+    flex: 1,
+    minWidth: 150,
+    renderCell: (params) => (
+      <span>{params.value ? "Online" : "Offline"}</span>
+    ),
+  },
+  {
+    field: "isActive",
+    headerName: "Status",
+    flex: 1,
+    minWidth: 180,
+    renderCell: (params) => (
+      <FormControlLabel
+        control={<Switch checked={params.value} disabled />}
+        label={params.value ? "Active" : "Inactive"}
+      />
+    ),
+  },
+  {
+    field: "actions",
+    headerName: "Actions",
+    flex: 1,
+    minWidth: 170,
+    renderCell: (params) => (
+      <Button
+        variant="outlined"
+        startIcon={<EditNoteIcon />}
+        onClick={() => navigate(`/user-details/${params.row.id}`)}
+        color="success"
+      >
+        Edit
+      </Button>
+    ),
+  },
+]}
+    loading={userList === null}
+    pageSizeOptions={[5, 10, 25, 50]}
+    paginationModel={paginationModel}
+    rowCount={totalUsers}
+    paginationMode="server"
+    onPaginationModelChange={setPaginationModel}
+    components={{
+      NoRowsOverlay: CustomNoRowsOverlay,
+    }}
+    sx={{
+      width: "100%",
+      height: "100%"
+    }}
+  />
+</Box>
   );
 }
 

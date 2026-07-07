@@ -126,7 +126,7 @@ const Dashboard = () => {
     ).length;
 
   return (
-    <div className="min-h-screen w-full overflow-x-hidden bg-[#EEF0FF] p-8">
+    <div className="h-full w-full overflow-x-hidden bg-[#EEF0FF] p-8">
 
       {/* ===================== Banner ===================== */}
 

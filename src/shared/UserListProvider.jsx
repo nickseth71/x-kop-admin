@@ -19,6 +19,7 @@ function UserListProvider({ children }) {
 
   useEffect(() => {
     if (data) {
+       console.log("DATA FROM useHttpRequest:", data);
       console.log("Setting user list from API response.");
       setUserList(data);
       sessionStorage.setItem("userList", JSON.stringify(data));

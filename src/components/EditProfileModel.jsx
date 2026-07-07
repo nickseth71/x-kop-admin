@@ -40,42 +40,23 @@ const EditProfileModel = ({ userData, onClose, onSave }) => {
     const handleFile = () => {
         uploadcta.current.click();
     }
-    
-//  const handleImageChange = async (e) => {
-//         const file = e.target.files[0];
-//         if (file) {
-         
-//                 try {
-//                     const newData = new FormData();
-//                     newData.append("file", {
-//                         name: file.name || file.name.split('/').pop(),
-//                         type: file.type,
-//                         uri: file.uri || URL.createObjectURL(file),
-//                     });
-    
-//                     const res_upload = await updateAvatar(userData.accessToken, newData);
-//                     console.log(newData);
-//                     // addLoggedInUserAction(res_upload.data.data[0], true);
-//                 } catch (error) {
-//                     console.log(error);
-//                 }
-//             };
-//     };
    
     const handleImageChange = async (e) => {
     const file = e.target.files[0];
+    console.log("Selected file:", file);
     if (file) {
         try {
             const newData = new FormData();
             newData.append("file", file); // Append the file directly
-
-            const res_upload = await updateAvatar(userData.accessToken, newData);
-            console.log(res_upload.data); // Log response data for debugging
+            console.log("Uploading image...");
+            // const res_upload = await updateAvatar(userData.accessToken, newData);
+            const res_upload = await updateAvatar(newData);
+            console.log("Upload response:",res_upload.data); // Log response data for debugging
             setUser({...userData,...res_upload.data.data[0]})
             // Optionally, handle the response data here
             // addLoggedInUserAction(res_upload.data.data[0], true);
         } catch (error) {
-            console.error(error); // Use console.error for errors
+            console.error("Upload Error:", error.response || error); // Use console.error for errors
         }
     }
 };
