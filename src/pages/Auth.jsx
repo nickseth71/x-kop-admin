@@ -313,6 +313,7 @@
 
 // export default AuthPage;
 import React, { useState, useEffect } from "react";
+import { useAuth } from "../shared/AuthProvider";
 import { ToastContainer, toast } from "react-toastify";
 import { Base_URI } from "./../constant.js";
 import OtpInput from "react-otp-input";
@@ -331,13 +332,14 @@ import {
 
 function AuthPage() {
   const [mobile, setMobile] = useState("");
+  
   const [showOtp, setShowOtp] = useState(false);
   const [otp, setOtp] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [otpTimer, setOtpTimer] = useState(30);
 
   const navigate = useNavigate();
-
+  const { setUser, setIsAuthenticated } = useAuth();
   const notify = (message, type) => {
     toast[type](message, {
       position: "top-right",
@@ -430,21 +432,45 @@ function AuthPage() {
     }
   };
 
+  // const fetchUserData = async () => {
+  //   try {
+  //     const authData = JSON.parse(localStorage.getItem("Authorized_data"));
+
+  //     if (authData) {
+  //       const res = await getCurrentUser(authData);
+
+  //       if (res.data.data.user.userRole.IsActive) {
+  //         navigate("/");
+  //       }
+  //     }
+  //   } catch (error) {
+  //     console.error(error);
+  //   }
+  // };
   const fetchUserData = async () => {
-    try {
-      const authData = JSON.parse(localStorage.getItem("Authorized_data"));
+  try {
+    const authData = JSON.parse(localStorage.getItem("Authorized_data"));
 
-      if (authData) {
-        const res = await getCurrentUser(authData);
+    if (!authData) return;
 
-        if (res.data.data.user.userRole.IsActive) {
-          navigate("/");
-        }
-      }
-    } catch (error) {
-      console.error(error);
+    const res = await getCurrentUser(authData);
+
+    if (res.data.data.user.userRole.IsActive) {
+      const loggedInUser = {
+        ...res.data.data.user,
+        ...authData,
+      };
+
+      // Update Auth Context immediately
+      setUser(loggedInUser);
+      setIsAuthenticated("done");
+
+      navigate("/", { replace: true });
     }
-  };
+  } catch (error) {
+    console.error(error);
+  }
+};
 
   useEffect(() => {
     (async () => {
